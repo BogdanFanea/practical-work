@@ -4,14 +4,14 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt, pandas as pd
 from matplotlib.ticker import PercentFormatter
 
-from style import MODELS, NAMES, SHORT, GROUP, kw, apply, save
+from style import MODELS, NAMES, SHORT, GROUP, WIDTH, kw, apply, save
 
 apply()
 R = Path(__file__).resolve().parent
 df = pd.read_csv(R.parent / 'runs/results.csv')
 MODELS = [m for m in MODELS if m in set(df.model)]
 KINDS = {'noise_snr_db': ('White noise', 'SNR (dB)', 'dB'), 'lowpass_hz': ('Low-pass filter', 'cutoff (kHz)', 'kHz'),
-         'mp3_kbps': ('MP3 compression', 'bitrate (kbit/s)', 'kbps'), 'clip_of_peak': ('Clipping', 'threshold (fraction of peak)', '')}
+         'mp3_kbps': ('MP3 compression', 'bitrate (kbit/s)', 'kbps'), 'clip_of_peak': ('Clipping', 'fraction of peak', '')}
 acc = {(r.model, r.degradation, r.level): r.acc for r in df.itertuples()}
 cor = df[df.degradation != 'clean']
 
@@ -20,7 +20,7 @@ def lv(k, l): return f'{l / 1000:g}' if k == 'lowpass_hz' else f'{l:g}'
 
 
 def figure(models, path):
-    fig, axs = plt.subplots(2, 2, figsize=(9.5, 6.6), sharey=True)
+    fig, axs = plt.subplots(2, 2, figsize=(WIDTH, 4.9), sharey=True)
     for ax, (k, (title, xl, _)) in zip(axs.flat, KINDS.items()):
         levels = list(dict.fromkeys(df[df.degradation == k].level))
         for m in models:
@@ -32,8 +32,8 @@ def figure(models, path):
         ax.set_ylim(0, 100); ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
     for ax in axs[:, 0]: ax.set_ylabel('test accuracy')
     h, l = axs[0, 0].get_legend_handles_labels()
-    fig.tight_layout(rect=(0, .07 if len(models) <= 3 else .11, 1, 1))
-    fig.legend(h, l, loc='lower center', ncol=3, handlelength=3.2, columnspacing=1.8)
+    fig.tight_layout(rect=(0, .08 if len(models) <= 3 else .13, 1, 1), h_pad=1.2)
+    fig.legend(h, l, loc='lower center', ncol=3, handlelength=3, columnspacing=1.5)
     save(fig, R / path)
 
 

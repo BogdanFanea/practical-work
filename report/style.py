@@ -37,25 +37,30 @@ def role(m):
     return ('ce' if '_ce' in m else 'kd') + ('c' if 'corrupt' in m else '')
 
 
-ROLE = {'teacher': dict(ls='-', marker='o', lw=2.4), 'kd': dict(ls='--', marker='s', lw=1.8),
-        'kdc': dict(ls='-', marker='^', lw=1.8), 'ce': dict(ls=':', marker='v', lw=1.8), 'cec': dict(ls='-.', marker='D', lw=1.8)}
+ROLE = {'teacher': dict(ls='-', marker='o', lw=1.8), 'kd': dict(ls='--', marker='s', lw=1.3),
+        'kdc': dict(ls='-', marker='^', lw=1.3), 'ce': dict(ls=':', marker='v', lw=1.4), 'cec': dict(ls='-.', marker='D', lw=1.3)}
+WIDTH = 6.3  # inches: the report's text width, so figures are included at 100% and fonts keep their size
 
 
-def kw(m): return dict(color=COL[m], label=NAMES[m], ms=5, **ROLE[role(m)])
+def kw(m): return dict(color=COL[m], label=NAMES[m], ms=3.5, **ROLE[role(m)])
 
 
 def apply():
-    mpl.rcParams.update({'font.size': 10, 'axes.titlesize': 11, 'axes.titleweight': 'bold', 'axes.labelsize': 10,
-                         'legend.fontsize': 9, 'legend.frameon': False, 'xtick.labelsize': 9, 'ytick.labelsize': 9,
+    # Computer Modern (cmr10 ships with matplotlib), the font of the LaTeX report; sizes in pt at 100% scale
+    mpl.rcParams.update({'font.family': 'serif', 'font.serif': ['cmr10'], 'mathtext.fontset': 'cm',
+                         'axes.formatter.use_mathtext': True, 'axes.unicode_minus': True,
+                         'font.size': 9, 'axes.titlesize': 9, 'axes.titleweight': 'normal', 'axes.labelsize': 9,
+                         'legend.fontsize': 8, 'legend.frameon': False, 'xtick.labelsize': 8, 'ytick.labelsize': 8,
+                         'axes.linewidth': .6, 'xtick.major.width': .6, 'ytick.major.width': .6, 'grid.linewidth': .5,
                          'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
                          'grid.alpha': .25, 'grid.linestyle': '-', 'axes.axisbelow': True,
-                         'figure.dpi': 110, 'savefig.bbox': 'tight', 'savefig.pad_inches': .03,
-                         'pdf.fonttype': 42, 'font.family': 'DejaVu Sans'})
+                         'figure.dpi': 150, 'savefig.bbox': 'tight', 'savefig.pad_inches': .03,
+                         'pdf.fonttype': 42})
 
 
 def save(fig, path):
     """Save a figure as PDF; with PREVIEW=<dir> also save a PNG there for checking."""
     import matplotlib.pyplot as plt
     path = Path(path); fig.savefig(path)
-    if os.environ.get('PREVIEW'): fig.savefig(Path(os.environ['PREVIEW']) / (path.stem + '.png'), dpi=110)
+    if os.environ.get('PREVIEW'): fig.savefig(Path(os.environ['PREVIEW']) / (path.stem + '.png'), dpi=150)
     plt.close(fig); print('wrote', path.name)
