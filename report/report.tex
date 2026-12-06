@@ -26,7 +26,7 @@ We train two teachers, one fine-tuned from AudioSet and one trained from scratch
 (3)~In \emph{corruption-aware distillation} the teacher hears the clean clip while the student hears a randomly degraded copy. The student of the scratch teacher then reaches 71.7\% mean accuracy on degraded audio, slightly above the 60-epoch pretrained teacher, and beats a student trained on the same corrupted audio with labels only at all 24 conditions.
 (4)~A shorter-trained (15-epoch) pretrained teacher produces a clearly better student than the 60-epoch one (84.9\% versus 82.2\% clean, 53.3\% versus 47.0\% degraded), although it is itself slightly less accurate. Its corruption-aware student is the best student of the study, with 82.4\% on clean audio and 73.1\% on degraded audio, above both pretrained teachers' averages. The longer-trained teacher has almost memorised the training set and its soft labels carry far less information about the other classes.
 An error analysis shows prediction collapse and over-confidence of clean-trained students under degradation.
-Code and results are available at \url{https://github.com/BogdanFanea/practical-work}.
+Code and results are available at \url{https://github.com/BogdanFanea/kd-robust-sound-classification}.
 \end{abstract}
 
 \tableofcontents
@@ -562,7 +562,7 @@ Finally, a better classifier is not necessarily a better teacher: fine-tuning th
 %=====================================================================
 \section*{Reproducibility}
 \addcontentsline{toc}{section}{Reproducibility}
-All code, result tables and this report are available at \url{https://github.com/BogdanFanea/practical-work}. The code is split into \texttt{config.py} (paths and constants), \texttt{data.py} (data preparation and degradations), \texttt{models.py} (CNN14, MobileNetV3, front end), \texttt{train.py} (training loop and loss) and \texttt{kd.py} (command line and evaluation).
+All code, result tables and this report are available at \url{https://github.com/BogdanFanea/kd-robust-sound-classification}. The code is split into \texttt{config.py} (paths and constants), \texttt{data.py} (data preparation and degradations), \texttt{models.py} (CNN14, MobileNetV3, front end), \texttt{train.py} (training loop and loss) and \texttt{kd.py} (command line and evaluation).
 {\small
 \begin{verbatim}
 python kd.py prep                                  # unzip, resample, split, cache
