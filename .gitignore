@@ -1,0 +1,11 @@
+# data and model checkpoints (large, see README for downloads)
+data/
+*.pt
+*.pth
+*.npz
+*.npy
+__pycache__/
+# personal planning notes
+PROJECT_PLAN.md
+PROJECT_MINDMAP.pdf
+PROJECT_STEP_BY_STEP.pdf

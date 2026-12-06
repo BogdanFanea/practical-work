@@ -1,0 +1,39 @@
+\begin{tabular}{llrrr|rrr|rr|rrr}
+\toprule
+ & & \multicolumn{3}{c}{Pretrained teacher and its students} & \multicolumn{3}{c}{Scratch teacher and its students} & \multicolumn{2}{c}{No teacher} & \multicolumn{3}{c}{15-epoch teacher (Exp.~4)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-13}
+Degradation & Level & T-pre & S-KD & S-KD+c & T-scr & S-KD & S-KD+c & S-CE & S-CE+c & T-pre15 & S-KD & S-KD+c \\
+\midrule
+Clean &  & \textbf{92.9} & 82.2 & 81.2 & 88.1 & 83.9 & 82.7 & 76.1 & 78.9 & 91.3 & 84.9 & 82.4 \\
+\midrule
+White noise & 30 dB & 85.0 & 62.6 & 77.5 & 74.1 & 69.9 & 79.7 & 55.2 & 77.6 & \textbf{85.4} & 71.4 & 81.0 \\
+White noise & 20 dB & 74.4 & 46.7 & 74.4 & 56.7 & 49.9 & 77.6 & 39.0 & 75.3 & \textbf{79.6} & 54.4 & 79.3 \\
+White noise & 10 dB & 55.2 & 24.9 & 67.4 & 35.2 & 27.7 & 71.7 & 23.7 & 69.6 & 65.8 & 31.6 & \textbf{73.9} \\
+White noise & 5 dB & 42.9 & 15.5 & 59.7 & 25.9 & 17.7 & 65.9 & 16.9 & 63.4 & 55.0 & 21.3 & \textbf{68.6} \\
+White noise & 0 dB & 29.4 & 9.1 & 51.2 & 17.3 & 10.8 & 57.8 & 10.5 & 53.6 & 39.8 & 14.1 & \textbf{58.7} \\
+White noise & -5 dB & 18.7 & 6.6 & 38.0 & 10.1 & 6.7 & 44.0 & 6.4 & 40.0 & 24.8 & 8.8 & \textbf{46.9} \\
+\midrule
+Low-pass filter & 12 kHz & \textbf{92.9} & 65.4 & 80.7 & 72.6 & 75.4 & 82.4 & 65.5 & 79.2 & 91.0 & 78.9 & 81.9 \\
+Low-pass filter & 8 kHz & \textbf{90.4} & 59.4 & 78.1 & 59.6 & 67.2 & 81.0 & 46.3 & 77.8 & 89.2 & 68.9 & 80.1 \\
+Low-pass filter & 4 kHz & 79.7 & 30.9 & 74.3 & 25.7 & 20.1 & 75.8 & 30.0 & 73.8 & \textbf{79.8} & 45.8 & 77.4 \\
+Low-pass filter & 2 kHz & 62.7 & 22.6 & 66.4 & 16.7 & 19.1 & 69.4 & 15.8 & 65.0 & 58.9 & 26.9 & \textbf{70.2} \\
+Low-pass filter & 1 kHz & 32.7 & 7.1 & 54.3 & 8.8 & 9.3 & 53.8 & 6.3 & 51.2 & 31.7 & 11.4 & \textbf{59.9} \\
+Low-pass filter & 0.5 kHz & 14.1 & 6.6 & 18.1 & 4.1 & 6.2 & 18.1 & 3.8 & 15.7 & 10.8 & 5.9 & \textbf{22.7} \\
+\midrule
+MP3 compression & 128 kbps & \textbf{93.2} & 81.4 & 81.6 & 88.6 & 84.5 & 82.5 & 76.2 & 79.3 & 91.3 & 84.4 & 82.8 \\
+MP3 compression & 64 kbps & \textbf{92.6} & 81.2 & 81.4 & 88.0 & 83.9 & 82.1 & 74.3 & 79.3 & 91.2 & 83.9 & 82.6 \\
+MP3 compression & 48 kbps & \textbf{91.4} & 60.5 & 79.9 & 65.6 & 64.6 & 81.4 & 47.4 & 78.8 & 91.0 & 75.8 & 82.6 \\
+MP3 compression & 32 kbps & \textbf{87.4} & 58.6 & 77.8 & 63.1 & 59.4 & 80.3 & 51.6 & 77.4 & 87.3 & 69.2 & 80.1 \\
+MP3 compression & 24 kbps & 82.8 & 47.1 & 77.0 & 40.5 & 42.8 & 78.0 & 39.3 & 75.1 & \textbf{83.4} & 47.2 & 79.3 \\
+MP3 compression & 16 kbps & 73.2 & 35.2 & 72.5 & 34.1 & 34.2 & 74.8 & 29.3 & 70.9 & \textbf{76.2} & 40.6 & 76.1 \\
+\midrule
+Clipping & 0.8 & \textbf{92.9} & 80.8 & 80.8 & 86.8 & 83.4 & 82.6 & 75.2 & 78.6 & 90.8 & 84.2 & 82.4 \\
+Clipping & 0.5 & \textbf{91.4} & 78.4 & 78.7 & 84.8 & 80.7 & 81.0 & 72.4 & 78.3 & 89.3 & 81.9 & 81.8 \\
+Clipping & 0.3 & \textbf{89.4} & 72.6 & 77.6 & 80.7 & 76.1 & 79.6 & 67.4 & 76.6 & 87.6 & 78.1 & 80.6 \\
+Clipping & 0.2 & \textbf{86.4} & 68.6 & 75.0 & 75.8 & 70.8 & 78.2 & 62.7 & 75.2 & 85.5 & 74.8 & 79.2 \\
+Clipping & 0.1 & \textbf{79.8} & 58.6 & 70.2 & 64.7 & 61.8 & 74.6 & 53.4 & 71.4 & 79.3 & 65.1 & 75.8 \\
+Clipping & 0.05 & 69.9 & 48.1 & 64.0 & 51.4 & 50.5 & 67.8 & 44.1 & 64.9 & \textbf{72.1} & 55.3 & 71.0 \\
+\midrule
+\multicolumn{2}{l}{Mean of 24 degraded sets} & 71.2 & 47.0 & 69.0 & 51.3 & 48.9 & 71.7 & 42.2 & 68.7 & 72.4 & 53.3 & 73.1 \\
+\bottomrule
+\end{tabular}

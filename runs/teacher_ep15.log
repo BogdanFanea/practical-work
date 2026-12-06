@@ -1,0 +1,15 @@
+epoch 1/15 loss 3.738 val_acc 0.2310 val_map3 0.3133 train 48s val 10s mem 2.5GB
+epoch 2/15 loss 2.061 val_acc 0.7795 val_map3 0.8451 train 23s val 5s mem 2.5GB
+epoch 3/15 loss 1.031 val_acc 0.8165 val_map3 0.8710 train 22s val 5s mem 2.5GB
+epoch 4/15 loss 0.812 val_acc 0.8428 val_map3 0.8898 train 22s val 4s mem 2.5GB
+epoch 5/15 loss 0.685 val_acc 0.8534 val_map3 0.8945 train 22s val 5s mem 2.5GB
+epoch 6/15 loss 0.583 val_acc 0.8660 val_map3 0.9037 train 24s val 5s mem 2.5GB
+epoch 7/15 loss 0.516 val_acc 0.8639 val_map3 0.9024 train 24s val 5s mem 2.5GB
+epoch 8/15 loss 0.470 val_acc 0.8745 val_map3 0.9084 train 23s val 5s mem 2.5GB
+epoch 9/15 loss 0.427 val_acc 0.8766 val_map3 0.9100 train 24s val 5s mem 2.5GB
+epoch 10/15 loss 0.421 val_acc 0.8755 val_map3 0.9105 train 23s val 5s mem 2.5GB
+epoch 11/15 loss 0.384 val_acc 0.8797 val_map3 0.9137 train 23s val 5s mem 2.5GB
+epoch 12/15 loss 0.367 val_acc 0.8840 val_map3 0.9161 train 24s val 5s mem 2.5GB
+epoch 13/15 loss 0.348 val_acc 0.8861 val_map3 0.9170 train 24s val 5s mem 2.5GB
+epoch 14/15 loss 0.353 val_acc 0.8819 val_map3 0.9149 train 23s val 5s mem 2.5GB
+epoch 15/15 loss 0.345 val_acc 0.8861 val_map3 0.9177 train 24s val 5s mem 2.5GB

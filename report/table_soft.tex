@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrr}
+\toprule
+ & Train & $T{=}1$ & \multicolumn{3}{c}{$T{=}4$} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}
+Teacher & acc.\ (\%) & $p_\mathrm{true}$ & $p_\mathrm{true}$ & Off-target & Entropy \\
+\midrule
+Pretrained, 15 ep. & 94.9 & 0.905 & 0.396 & 0.604 & 0.695 \\
+Pretrained, 60 ep. & 99.5 & 0.991 & 0.789 & 0.211 & 0.279 \\
+Scratch, 60 ep. & 98.1 & 0.966 & 0.732 & 0.268 & 0.312 \\
+\bottomrule
+\end{tabular}
