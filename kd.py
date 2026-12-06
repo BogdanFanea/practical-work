@@ -1,20 +1,4 @@
-"""Knowledge distillation on FSDKaggle2018 (DCASE 2018 Task 2).
-
-CNN14 teacher (PANNs, AudioSet-pretrained) is fine-tuned on clean audio, a MobileNetV3 student is
-trained from scratch on clean audio with the teacher's soft labels, and both are tested on clean and
-degraded test audio (white noise, low-pass, MP3, clipping).
-Files: config.py (paths), data.py (data + degradations), models.py, train.py, kd.py (command line + evaluation).
-
-    python kd.py prep                      # unzip data, resample to 32 kHz, cache arrays
-    python kd.py teacher                   # fine-tune CNN14            -> runs/teacher.pt
-    python kd.py student                   # distil MobileNetV3          -> runs/student_kd.pt
-    python kd.py student --alpha 0         # same student, labels only   -> runs/student_ce.pt
-    python kd.py eval                      # clean + degraded test       -> runs/results.csv
-    python kd.py teacher --scratch         # CNN14 without AudioSet pretraining -> runs/teacher_scratch.pt
-    python kd.py student --scratch         # student distilled from the scratch teacher
-    python kd.py student --corrupt 0.5     # teacher hears clean audio, student hears degraded audio half the time
-Add --limit N to cap batches per epoch (timing pilot).
-"""
+"""Command line for the knowledge-distillation experiments: prep, teacher, student, eval (see README.md)."""
 import argparse
 
 import numpy as np, pandas as pd
@@ -52,7 +36,7 @@ if __name__ == '__main__':
     p.add_argument('--corrupt', type=float, default=0, help='student: probability of degrading its input (teacher hears clean)')
     p.add_argument('--teacher', help='student: name of the teacher checkpoint in runs/ (default: teacher or teacher_scratch)')
     p.add_argument('--name', help='output name for the checkpoint, instead of the default')
-    p.add_argument('--limit', type=int, default=0); p.add_argument('--workers', type=int, default=4); p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--workers', type=int, default=4); p.add_argument('--seed', type=int, default=0)
     a = p.parse_args(); RUNS.mkdir(exist_ok=True)
     if a.cmd == 'prep': prep(a)
     elif a.cmd == 'teacher':

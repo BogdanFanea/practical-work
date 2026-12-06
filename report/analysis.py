@@ -50,14 +50,13 @@ print('durations: median train %.1f s, test %.1f s; share of train clips > 5 s: 
 
 # ---------------------------------------------------------------- training curves
 fig, axs = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={'width_ratios': [1, 1.25]})
-for name in MODELS:
+for name in [m for m in MODELS if GROUP[m] != 'ep15']:  # the 15-epoch runs are compared in Experiment 4
     log = (RUNS / f'{name}.log').read_text()
     v = 100 * np.array([float(x) for x in re.findall(r'val_acc ([\d.]+)', log)])
     ax = axs[0] if name.startswith('teacher') else axs[1]
     k = kw(name); k.pop('marker'); k['lw'] = min(k['lw'], 1.8)
-    if ax is axs[0]:  # teachers: raw curve, dot at the kept checkpoint
+    if ax is axs[0]:  # teachers: raw curve
         ax.plot(range(1, len(v) + 1), v, **k)
-        ax.plot(int(np.argmax(v)) + 1, v.max(), 'o', color=COL[name], ms=6, mec='white', mew=.8)
     else:  # students: 5-epoch running mean, the raw curves overlap too much to read
         ax.plot(range(1, len(v) + 1), np.convolve(np.pad(v, 2, mode='edge'), np.ones(5) / 5, 'valid'), **k)
 for ax, t in zip(axs, ['(a) Teachers', '(b) Students (5-epoch running mean)']):

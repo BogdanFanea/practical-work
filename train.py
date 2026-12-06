@@ -24,15 +24,14 @@ def metrics(p, y):
 def train(model, out, a, teacher=None):
     torch.manual_seed(a.seed)
     dl = torch.utils.data.DataLoader(Clips('train', a.corrupt), a.batch, shuffle=True, num_workers=a.workers, drop_last=True, persistent_workers=True, pin_memory=True)
-    steps = min(len(dl), a.limit or len(dl))
+    steps = len(dl)
     opt = torch.optim.AdamW(model.parameters(), a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * steps, pct_start=0.1)
     scaler, val, best = torch.amp.GradScaler(), Clips('val').full(), -1
     log = open(RUNS / f'{out.stem}.log', 'a')
     for ep in range(a.epochs):
         model.train(); t0, tot = time.time(), 0.
-        for i, batch in enumerate(dl):
-            if i == steps: break
+        for batch in dl:
             w, ws, y = batch if a.corrupt > 0 else (batch[0], batch[0], batch[1])  # the teacher always hears clean w
             w, ws, y = w.to(DEV, non_blocking=True), ws.to(DEV, non_blocking=True), y.to(DEV)
             with torch.autocast('cuda', torch.float16):

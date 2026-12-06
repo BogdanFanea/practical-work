@@ -1,8 +1,10 @@
 # Audio knowledge distillation under degraded audio
 
 A CNN14 teacher (PANNs, AudioSet-pretrained) is fine-tuned on FSDKaggle2018 (DCASE 2018 Task 2, 41 classes).
-A MobileNetV3-Small student is trained from scratch, with and without the teacher's soft labels.
-All training uses clean audio. Each model is then tested on clean audio and on degraded test audio:
+A MobileNetV3-Small student is trained from scratch, with and without the teacher's soft labels, on clean audio
+or with randomly degraded input (corruption-aware distillation: the teacher hears the clean clip). A second CNN14 is
+trained from scratch, and a 15-epoch teacher is compared with a 60-epoch one. Each model is tested on clean audio and on
+degraded test audio:
 
 | Degradation | Levels (mild to severe) |
 |---|---|
@@ -13,7 +15,8 @@ All training uses clean audio. Each model is then tested on clean audio and on d
 
 ## Setup
 
-PyTorch with CUDA, plus `pip install -r requirements.txt`.
+PyTorch with CUDA, plus `pip install -r requirements.txt`. The experiments were run on a single NVIDIA RTX 3080 (10 GB);
+training and evaluating all eleven models takes about four hours. The report is built with [Tectonic](https://tectonic-typesetting.github.io): `tectonic report/report.tex`.
 
 Data (official Zenodo releases, kept as released under `data/`):
 - `data/FSDKaggle2018/`: the four zips from https://zenodo.org/records/2552860
@@ -41,11 +44,10 @@ python report/softlabels.py      # how soft each teacher's labels are on the tra
 ```
 
 The training corruption (`--corrupt p`) picks one of white noise (0-30 dB SNR), low-pass (1-12 kHz), MP3 (16-128 kbps) or clipping (5-80% of the peak) at a random strength, independently of the test levels.
-Old runs that the report no longer uses are kept in `runs/old_15ep` and `runs/old_noise_lowpass_only`.
 
 Report: [report/report.pdf](report/report.pdf).
 
-Code: `config.py` (paths, constants), `data.py` (data preparation, degradations), `models.py` (CNN14, MobileNetV3, log-mel front end), `train.py` (training loop, KD loss), `kd.py` (command line, evaluation). The report is in `report/` (build it with Tectonic: `tectonic report.tex`).
+Code: `config.py` (paths, constants), `data.py` (data preparation, degradations), `models.py` (CNN14, MobileNetV3, log-mel front end), `train.py` (training loop, KD loss), `kd.py` (command line, evaluation). The report is in `report/`.
 
-`--limit N` caps the batches per epoch, which is useful for a timing pilot. Training uses random 5 s crops.
+Training uses random 5 s crops.
 Evaluation runs on whole clips. The checkpoint with the best validation accuracy is kept.

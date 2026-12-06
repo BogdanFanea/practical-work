@@ -3,13 +3,12 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,float}
 \usepackage[T1]{fontenc}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage[font=small,labelfont=bf]{caption}
-\hypersetup{colorlinks=true, linkcolor=blue!55!black, citecolor=green!45!black, urlcolor=blue!65!black,
-  pdftitle={Knowledge Distillation for Robust Sound Classification}, pdfauthor={Bogdan Fanea}}
+\hypersetup{hidelinks, pdftitle={Knowledge Distillation for Robust Sound Classification}, pdfauthor={Bogdan Serban Fanea}}
 
 \title{Knowledge Distillation for Robust Sound Classification:\\Pretraining, Soft Labels and Corruption-Aware Students}
-\author{Bogdan Fanea\\[2pt]\small Code and results: \url{https://github.com/BogdanFanea/practical-work}}
+\author{Bogdan Serban Fanea}
 \date{December 2026}
 
 \begin{document}
@@ -26,6 +25,7 @@ We train two teachers, one fine-tuned from AudioSet and one trained from scratch
 (3)~In \emph{corruption-aware distillation} the teacher hears the clean clip while the student hears a randomly degraded copy. The student of the scratch teacher then reaches 71.7\% mean accuracy on degraded audio, slightly above the 60-epoch pretrained teacher, and beats a student trained on the same corrupted audio with labels only at all 24 conditions.
 (4)~A shorter-trained (15-epoch) pretrained teacher produces a clearly better student than the 60-epoch one (84.9\% versus 82.2\% clean, 53.3\% versus 47.0\% degraded), although it is itself slightly less accurate. Its corruption-aware student is the best student of the study, with 82.4\% on clean audio and 73.1\% on degraded audio, above both pretrained teachers' averages. The longer-trained teacher has almost memorised the training set and its soft labels carry far less information about the other classes.
 An error analysis shows prediction collapse and over-confidence of clean-trained students under degradation.
+Code and results are available at \url{https://github.com/BogdanFanea/practical-work}.
 \end{abstract}
 
 \tableofcontents
@@ -123,7 +123,7 @@ The waveform is split into frames of 1024 samples (32\,ms) with a hop of 320 sam
 The power spectrum is mapped to 64 mel bands between 50\,Hz and 14\,kHz. The mel scale spaces frequencies roughly as human hearing does, densely at low and sparsely at high frequencies.
 The result is converted to decibels, $10\log_{10}(\max(S, 10^{-10}))$, and each mel band is normalised by a batch-normalisation layer.
 A 5-second clip becomes a $501 \times 64$ image.
-The front end is part of each network and runs on the GPU, so every model works directly on the (possibly degraded) waveform.
+The front end is part of each network, so every model works directly on the (possibly degraded) waveform.
 
 \subsection{Teacher: CNN14}
 CNN14~\cite{kong2020} consists of six convolutional blocks with 64, 128, 256, 512, 1024 and 2048 channels.
@@ -150,7 +150,7 @@ It is always randomly initialised, so everything it knows comes from FSDKaggle20
 
 \begin{table}[t]
   \centering\small
-  \caption{All trained models, grouped by teacher, with training cost on one RTX~3080 (mixed precision, batch 32, 266 batches per epoch) and best clean validation accuracy. The corrupted students are slower because the corruption, including MP3 encoding, runs on the CPU.}
+  \caption{All trained models, grouped by teacher, with training time per epoch (mixed precision, batch 32, 266 batches per epoch) and best clean validation accuracy. The corrupted students are slower because the corruption, in particular MP3 encoding, is computed while loading the data.}
   \label{tab:models}
   \begin{tabular}{lrrrrr}
     \toprule
@@ -199,13 +199,13 @@ Setting $\alpha=0$ removes the teacher and gives an ordinary \emph{labels-only} 
   \node[box, fill=orange!15, right=of x, yshift=13mm] (c) {with prob.\ $p$: one random\\degradation at a random\\strength (noise, low-pass,\\MP3 or clipping)};
   \node[box, fill=blue!10, right=of x, yshift=-15mm] (t) {teacher CNN14\\(frozen, 79.8M)};
   \node[box, fill=green!12, right=of c] (s) {student\\MobileNetV3 (1.6M)};
-  \node[box, right=of t, xshift=0mm] (pt) {$\sigma(z_T(x)/T)$};
-  \node[box, right=of s] (ps) {$z_S(\tilde x)$};
-  \node[box, fill=red!8, below=12mm of ps, minimum width=34mm] (loss) {$(1-\alpha)\,\mathrm{CE}(y, z_S)$\\$+\;\alpha T^2\,\mathrm{KL}(\text{teacher}\,\|\,\text{student})$};
+    \node[box, right=of s] (ps) {$z_S(\tilde x)$};
+  \node[box, fill=red!8, minimum width=34mm, xshift=8mm] (loss) at (ps |- t) {$(1-\alpha)\,\mathrm{CE}(y, z_S)$\\$+\;\alpha T^2\,\mathrm{KL}(\text{teacher}\,\|\,\text{student})$};
+  \node[box] (pt) at ($(t.east)!.5!(loss.west)$) {$\sigma(z_T(x)/T)$};
   \node[box, above=6mm of ps] (y) {label $y$};
   \draw[arr] (x) |- (c); \draw[arr] (x) |- (t);
   \draw[arr] (c) -- node[above, font=\scriptsize] {$\tilde x$} (s); \draw[arr] (s) -- (ps);
-  \draw[arr] (t) -- (pt); \draw[arr] (pt) -- (loss); \draw[arr] (ps) -- (loss);
+  \draw[arr] (t) -- (pt); \draw[arr] (pt) -- (loss); \draw[arr] (ps) -- (ps |- loss.north);
   \draw[arr] (y) -- (ps.north);
 \end{tikzpicture}}
 \caption{Corruption-aware distillation. The teacher always hears the clean crop $x$; the student hears $\tilde x$, which is a randomly degraded copy of $x$ with probability $p=0.5$ and $x$ itself otherwise. The student is trained to give the teacher's clean-audio answer from its own, possibly degraded, input. With $p=0$ this is standard distillation; with $\alpha=0$ it is plain data augmentation.}
@@ -226,7 +226,7 @@ For each corrupted example one of the four degradation types is chosen with equa
   \item clipping at a threshold drawn log-uniformly from 5--80\% of the clip's peak.
 \end{itemize}
 We use $p=0.5$ so that the student keeps seeing clean audio half of the time.
-The corruption is applied per clip in the data-loading workers on the CPU, so a new random degradation is drawn every time a clip is used.
+The corruption is applied per clip while loading the data, so a new random degradation is drawn every time a clip is used.
 
 The idea is that the clean-input teacher gives the \emph{best available answer} for each clip.
 A teacher that heard the corrupted clip would itself be confused, especially at strong corruption.
@@ -295,7 +295,7 @@ Experiments~1 and~2 follow the two teachers and their students; Experiment~3 com
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig_training.pdf}
-  \caption{Validation accuracy (clean audio) after each epoch; dots mark the selected teacher checkpoints. The student curves are smoothed with a 5-epoch running mean for readability.}
+  \caption{Validation accuracy (clean audio) after each epoch; the student curves are smoothed with a 5-epoch running mean for readability. The 15-epoch teacher and its students are compared separately in Experiment~4.}
   \label{fig:training}
 \end{figure}
 
@@ -518,7 +518,7 @@ The teacher's own robustness matters little here, because it only ever hears cle
 For deploying a small sound classifier, our results suggest:
 (i) distil rather than train on labels alone, but pick a teacher whose outputs on the training set are still soft;
 (ii) do not judge a model by clean accuracy, but test it under realistic degradations;
-(iii) add random corruption to the student's input during distillation while keeping the teacher's input clean. This costs nothing at inference time and only some CPU time in training (16\,s versus 11\,s per epoch here, mostly for MP3 encoding).
+(iii) add random corruption to the student's input during distillation while keeping the teacher's input clean. This costs nothing at inference time and little in training (16\,s versus 11\,s per epoch here, mostly for MP3 encoding).
 The prediction collapse and over-confidence under degradation also suggest that, in practice, an input-quality check or a calibration step would be useful.
 
 %=====================================================================
@@ -565,15 +565,15 @@ python report/analysis.py                          # other figures, error analys
 python report/softlabels.py                        # soft-label statistics
 \end{verbatim}}
 The validation split, weight initialisation, data order and test degradations are seeded. The random training crops and training corruptions are not, so repeated runs will differ slightly.
-The whole set of experiments takes about four hours on one RTX~3080.
+Training and evaluating all eleven models takes about four hours.
 
 \begin{thebibliography}{9}
-\bibitem{hinton2015} G.~Hinton, O.~Vinyals and J.~Dean. Distilling the knowledge in a neural network. \href{https://arxiv.org/abs/1503.02531}{arXiv:1503.02531}, 2015.
-\bibitem{cho2019} J.~H.~Cho and B.~Hariharan. On the efficacy of knowledge distillation. \emph{ICCV}, 2019. \href{https://arxiv.org/abs/1910.01348}{arXiv:1910.01348}.
-\bibitem{kong2020} Q.~Kong, Y.~Cao, T.~Iqbal, Y.~Wang, W.~Wang and M.~D.~Plumbley. PANNs: Large-scale pretrained audio neural networks for audio pattern recognition. \emph{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 28:2880--2894, 2020. \href{https://arxiv.org/abs/1912.10211}{arXiv:1912.10211}.
-\bibitem{gemmeke2017} J.~F.~Gemmeke et al. Audio Set: An ontology and human-labeled dataset for audio events. \emph{ICASSP}, 2017. \url{https://research.google.com/audioset/}.
-\bibitem{fonseca2018} E.~Fonseca, M.~Plakal, F.~Font, D.~P.~W.~Ellis, X.~Favory, J.~Pons and X.~Serra. General-purpose tagging of Freesound audio with AudioSet labels: task description, dataset, and baseline. \emph{DCASE Workshop}, 2018. \href{https://arxiv.org/abs/1807.09902}{arXiv:1807.09902}.
-\bibitem{howard2019} A.~Howard et al. Searching for MobileNetV3. \emph{ICCV}, 2019. \href{https://arxiv.org/abs/1905.02244}{arXiv:1905.02244}.
+\bibitem{hinton2015} G.~Hinton, O.~Vinyals and J.~Dean. \href{https://arxiv.org/abs/1503.02531}{Distilling the knowledge in a neural network}. \emph{NIPS Deep Learning Workshop}, 2015. arXiv:1503.02531.
+\bibitem{cho2019} J.~H.~Cho and B.~Hariharan. \href{https://arxiv.org/abs/1910.01348}{On the efficacy of knowledge distillation}. \emph{ICCV}, 2019.
+\bibitem{kong2020} Q.~Kong, Y.~Cao, T.~Iqbal, Y.~Wang, W.~Wang and M.~D.~Plumbley. \href{https://arxiv.org/abs/1912.10211}{PANNs: Large-scale pretrained audio neural networks for audio pattern recognition}. \emph{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 28:2880--2894, 2020.
+\bibitem{gemmeke2017} J.~F.~Gemmeke et al. \href{https://research.google.com/audioset/}{Audio Set: An ontology and human-labeled dataset for audio events}. \emph{ICASSP}, 2017.
+\bibitem{fonseca2018} E.~Fonseca, M.~Plakal, F.~Font, D.~P.~W.~Ellis, X.~Favory, J.~Pons and X.~Serra. \href{https://arxiv.org/abs/1807.09902}{General-purpose tagging of Freesound audio with AudioSet labels: task description, dataset, and baseline}. \emph{DCASE Workshop}, 2018.
+\bibitem{howard2019} A.~Howard et al. \href{https://arxiv.org/abs/1905.02244}{Searching for MobileNetV3}. \emph{ICCV}, 2019.
 \end{thebibliography}
 
 \end{document}
