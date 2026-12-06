@@ -2,6 +2,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,float}
 \usepackage[T1]{fontenc}
+\usepackage[section]{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage[font=small,labelfont=bf]{caption}
@@ -61,6 +62,7 @@ This raises the question of what distillation transfers: the teacher's \emph{acc
 %=====================================================================
 \section{Background}
 
+\FloatBarrier
 \subsection{Knowledge distillation}
 A classifier produces a vector of \emph{logits} $z \in \mathbb{R}^C$, one per class, which the softmax turns into probabilities $p_i = e^{z_i}/\sum_j e^{z_j}$.
 A well-trained teacher assigns most probability to the correct class, but the small probabilities it gives to the other classes also carry information. For example, a \emph{Cello} clip may receive more probability for \emph{Double bass} and \emph{Violin} than for \emph{Gunshot}.
@@ -76,12 +78,14 @@ Soft targets help in several ways. They give a richer training signal per exampl
 The last point matters here, because 61\% of the training labels of our dataset are not manually verified (Section~\ref{sec:data}).
 All three effects depend on the teacher's outputs on the \emph{training} set actually being soft. A teacher that has memorised its training data outputs nearly one-hot vectors there, which carry little more than the labels themselves. Cho and Hariharan~\cite{cho2019} observed accordingly that more accurate teachers do not always produce better students, and that early-stopped teachers can work better.
 
+\FloatBarrier
 \subsection{Pretrained audio networks}
 PANNs (pretrained audio neural networks)~\cite{kong2020} are convolutional networks trained on AudioSet~\cite{gemmeke2017}, about two million 10-second YouTube clips labelled with 527 sound classes.
 YouTube audio is recorded with very varied equipment and is full of background sounds, music, speech and compression artefacts.
 A network trained on it therefore sees many acoustic conditions, and it is reasonable to expect that it is more robust than one trained on a small, clean dataset.
 CNN14, the best-known PANN, reaches a mean average precision of 0.431 on AudioSet and is widely used as a feature extractor and fine-tuning starting point.
 
+\FloatBarrier
 \subsection{Degradations of real-world audio}
 We consider four common degradations.
 \emph{Additive noise} (traffic, wind, electronics) masks quiet parts of a sound.
@@ -93,7 +97,7 @@ Each degradation changes the input spectrogram in a different way (Figure~\ref{f
 %=====================================================================
 \section{Dataset}\label{sec:data}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_data.pdf}
   \caption{FSDKaggle2018. (a) Training clips per class; the dark part of each bar is manually verified. (b) Distribution of clip durations (log scale); training uses random 5\,s crops.}
@@ -117,6 +121,7 @@ All audio is converted to mono and resampled from 44.1 to 32\,kHz (the rate CNN1
 %=====================================================================
 \section{Method}
 
+\FloatBarrier
 \subsection{Input representation}
 All models receive the same input, the log-mel spectrogram used by PANNs~\cite{kong2020}.
 The waveform is split into frames of 1024 samples (32\,ms) with a hop of 320 samples (10\,ms), a Hann window is applied and the short-time Fourier transform is computed.
@@ -125,6 +130,7 @@ The result is converted to decibels, $10\log_{10}(\max(S, 10^{-10}))$, and each 
 A 5-second clip becomes a $501 \times 64$ image.
 The front end is part of each network, so every model works directly on the (possibly degraded) waveform.
 
+\FloatBarrier
 \subsection{Teacher: CNN14}
 CNN14~\cite{kong2020} consists of six convolutional blocks with 64, 128, 256, 512, 1024 and 2048 channels.
 Each block applies two $3\times3$ convolutions, each followed by batch normalisation and ReLU, and then $2\times2$ average pooling (none after the last block).
@@ -139,6 +145,7 @@ We train two main teachers with the same architecture, both for 60 epochs:
 \end{itemize}
 For Experiment~4 we also keep a third teacher: the same pretrained network fine-tuned for only \textbf{15 epochs}, with otherwise identical settings.
 
+\FloatBarrier
 \subsection{Student: MobileNetV3-Small}
 The student is MobileNetV3-Small~\cite{howard2019}, an architecture designed for mobile phones.
 It uses \emph{inverted residual} blocks: a $1\times1$ convolution expands the channels, a depthwise convolution filters each channel separately, and another $1\times1$ convolution projects back.
@@ -148,7 +155,7 @@ We change the first convolution to accept one input channel (the spectrogram) in
 The student has 1.56M parameters, 51 times fewer than the teacher, and a 6.5\,MB checkpoint instead of 319\,MB.
 It is always randomly initialised, so everything it knows comes from FSDKaggle2018 and, through distillation, from the teacher.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{All trained models, grouped by teacher, with training time per epoch (mixed precision, batch 32, 266 batches per epoch) and best clean validation accuracy. The corrupted students are slower because the corruption, in particular MP3 encoding, is computed while loading the data.}
   \label{tab:models}
@@ -175,6 +182,7 @@ It is always randomly initialised, so everything it knows comes from FSDKaggle20
   \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection{Distillation loss}
 For a training crop $x$ with label $y$, let $z_T(x)$ be the logits of the frozen teacher and $z_S(\tilde x)$ the logits of the student for its input $\tilde x$.
 The student minimises
@@ -187,9 +195,10 @@ We use $\alpha=0.5$ (equal weight for labels and teacher) and $T=4$, common valu
 The teacher runs in evaluation mode (no dropout, fixed batch-normalisation statistics) on every training batch.
 Setting $\alpha=0$ removes the teacher and gives an ordinary \emph{labels-only} student, which we call CE.
 
+\FloatBarrier
 \subsection{Corruption-aware distillation}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -236,9 +245,10 @@ We train a corruption-aware student from each of the two main teachers.
 To separate the effect of the teacher from the effect of simply training on corrupted audio, we also train a \textbf{control}: the same student with the same corruptions but $\alpha=0$ (labels only).
 Because all four types are used in training, no test family is completely new to these students. The training strengths are random rather than the test levels, and the two most severe test levels of noise and low-pass ($-5$\,dB SNR and the 0.5\,kHz cutoff) lie outside the training ranges.
 
+\FloatBarrier
 \subsection{Test degradations}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_spectrograms.pdf}
   \caption{Log-mel spectrogram of a 3.1\,s \emph{Trumpet} test clip, clean and under one medium level of each degradation (common colour scale). Noise fills the background and hides the weaker harmonics. Low-pass filtering removes everything above about mel band 30. MP3 at 24\,kbps removes the top of the spectrum and smears detail. Clipping spreads energy over all frequencies.}
@@ -254,6 +264,7 @@ Figure~\ref{fig:spec} shows their effect on one clip.
   \item \textbf{Clipping}: $\tilde x_t = \max(-c, \min(c, x_t))$ with threshold $c = \beta \max_t |x_t|$, for $\beta$ = 0.8, 0.5, 0.3, 0.2, 0.1, 0.05 of the clip's peak amplitude.
 \end{itemize}
 
+\FloatBarrier
 \subsection{Training and evaluation protocol}
 All models are trained with AdamW (weight decay $10^{-4}$), a one-cycle learning-rate schedule (10\% warm-up, then cosine decay), batch size 32 and mixed precision.
 The students use a peak learning rate of $2\cdot10^{-3}$.
@@ -269,7 +280,7 @@ The DCASE challenge used \textbf{mean average precision at 3} (MAP@3), which giv
 %=====================================================================
 \section{Results}
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{Test accuracy (\%) on clean audio, mean over the six levels of each degradation, and mean over all 24 degraded sets, grouped by teacher. The last column is MAP@3 on clean audio. The full results for every level are in Table~\ref{tab:full}.}
   \label{tab:summary}
@@ -278,7 +289,7 @@ The DCASE challenge used \textbf{mean average precision at 3} (MAP@3), which giv
   \input{table_summary.tex}
 \end{table}
 
-\begin{table}[tp]
+\begin{table}[!htbp]
   \centering\footnotesize
   \caption{Test accuracy (\%) for every model and condition, grouped by teacher; the best value in each row is bold.
   T-pre/T-scr/T-pre15: pretrained (60 epochs), scratch and 15-epoch pretrained teacher. S-KD: KD student of the teacher in the same group; S-CE: labels-only student; +c: trained with random corruption of the student's input ($p=0.5$).}
@@ -290,9 +301,10 @@ The DCASE challenge used \textbf{mean average precision at 3} (MAP@3), which giv
 Table~\ref{tab:summary} gives an overview of all models, grouped as each teacher followed by its students, then the labels-only students, and finally the 15-epoch teacher of Experiment~4 with its students. Figure~\ref{fig:summary} visualises it, and Table~\ref{tab:full} lists every model--condition result.
 Experiments~1 and~2 follow the two teachers and their students; Experiment~3 compares them with the labels-only students; Experiment~4 adds the 15-epoch teacher.
 
+\FloatBarrier
 \subsection{Training behaviour}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_training.pdf}
   \caption{Validation accuracy (clean audio) after each epoch; the student curves are smoothed with a 5-epoch running mean for readability. The 15-epoch teacher and its students are compared separately in Experiment~4.}
@@ -306,9 +318,10 @@ All students improve steadily until the end of the one-cycle schedule.
 Surprisingly, the student of the scratch teacher (81.2\%) is better than the student of the pretrained teacher (78.5\%), which is only 1.2 points above the labels-only student (77.3\%). Experiment~4 explains why.
 The students trained on corrupted audio score one to two points lower on the clean validation set than their clean counterparts, which is expected because half of their training inputs differ from the clean validation audio.
 
+\FloatBarrier
 \subsection{Experiment 1: the pretrained teacher and its students}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_pre.pdf}
   \caption{Experiment 1. Test accuracy of the pretrained teacher, its KD student trained on clean audio and its corruption-aware KD student, as each degradation becomes more severe.}
@@ -338,9 +351,10 @@ Under noise it is more accurate than the teacher at five of the six levels, most
 The teacher itself never saw degraded audio during fine-tuning, so a student trained for these conditions can surpass it there.
 Under MP3 and clipping the teacher stays clearly better (86.8\% and 85.0\% against 78.4\% and 74.4\%).
 
+\FloatBarrier
 \subsection{Experiment 2: the scratch teacher and its students}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_scr.pdf}
   \caption{Experiment 2. The scratch teacher and its two students (dashed lines), with the pretrained teacher for reference.}
@@ -361,9 +375,10 @@ The KD student of the scratch teacher reaches 83.9\% on clean audio and 48.9\% o
 The corruption-aware student of the scratch teacher is the best of the students in Experiments 1--3: 82.7\% on clean audio and 71.7\% on degraded audio. This is slightly above the pretrained teacher's mean (71.2\%) and 2.7 points above the corruption-aware student of the pretrained teacher, which it beats at 22 of the 24 conditions.
 It does this although its own teacher scores only 51.3\% on degraded audio. Because the teacher only ever hears clean audio, its robustness does not matter for corruption-aware distillation; what matters is the quality of its answers on clean training clips.
 
+\FloatBarrier
 \subsection{Experiment 3: what the teacher adds over labels alone}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_ce.pdf}
   \caption{Experiment 3. Labels-only students (CE, dotted) against the KD students, on clean training audio and with corrupted inputs.}
@@ -387,9 +402,10 @@ What the teacher adds on top depends strongly on the teacher:
 \end{itemize}
 So the clean teacher's soft targets can add a consistent improvement over augmentation alone, but only if those targets carry useful information, which is the subject of Experiment~4.
 
+\FloatBarrier
 \subsection{Experiment 4: teacher training length and soft labels}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_epochs.pdf}
   \caption{Experiment 4. The pretrained teacher after 15 and after 60 epochs of fine-tuning (dash-dotted and solid), and the clean and corruption-aware KD students distilled from each.}
@@ -405,14 +421,14 @@ It beats the corruption-aware student of the 60-epoch teacher at all 24 degraded
 Its mean over the degraded sets is above that of both pretrained teachers (71.2\% and 72.4\%), although the teachers remain better on clean audio, MP3 and clipping.
 Fifteen epochs of fine-tuning give the better teacher, although 60 epochs give the better classifier.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_soft.pdf}
   \caption{How soft are the teachers' targets? Outputs of the three teachers on the clean training set (centre 5\,s crop of every clip). (a) Highest probability at $T=1$ (log scale). (b) Normalised entropy of the soft labels at the distillation temperature $T=4$ (0: one-hot, 1: uniform). (c) Mean soft label at $T=4$, sorted from the most to the least probable class.}
   \label{fig:soft}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{Soft-label statistics of the three teachers on the clean training set. $p_\mathrm{true}$: mean probability of the labelled class. Off-target mass: probability given to all other classes, the ``dark knowledge'' that distillation transfers. Entropy is normalised to $[0,1]$.}
   \label{tab:soft}
@@ -428,9 +444,10 @@ The order of the students follows the softness of their teachers' labels, not th
 This agrees with the observation of Cho and Hariharan~\cite{cho2019} that a longer-trained, more accurate teacher is not necessarily a better teacher.
 A teacher that has fitted its training labels almost perfectly hands the student little more than those labels, so the student loses most of the benefit of distillation.
 
+\FloatBarrier
 \subsection{Overview}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_summary.pdf}
   \caption{(a) Clean accuracy and mean accuracy over the 24 degraded sets for every model. (b) Mean accuracy under each degradation family as a percentage of the model's own clean accuracy.}
@@ -445,9 +462,10 @@ The three students trained on corrupted audio keep 75--80\% under noise and low-
 Table~\ref{tab:full} lists every result.
 
 
+\FloatBarrier
 \subsection{Error analysis}
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_perclass.pdf}
   \caption{Per-class test accuracy under white noise at 10\,dB SNR (a) and low-pass filtering at 2\,kHz (b) for the pretrained teacher, its clean KD student and its corruption-aware KD student. Classes are sorted by the gain of the corruption-aware student over the clean KD student under noise (largest gain at the top).}
@@ -465,7 +483,7 @@ It gains nothing or loses a little on a few classes, such as \emph{Snare drum} (
 Under a 2\,kHz low-pass, sounds whose energy lies mainly at high frequencies (\emph{Keys jangling}, \emph{Scissors}, \emph{Tambourine}) fall to 0\% for the teacher.
 The corruption-aware student gains most on \emph{Hi-hat} (+82), \emph{Cello} (+81) and \emph{Violin or fiddle} (+72), suggesting that it has learned to use the low-frequency part and the temporal envelope of such sounds.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_collapse.pdf}
   \caption{(a, b) Share of all test predictions given to the six classes the clean KD student predicts most often under each degradation; black bars show the true share of each class. (c) Mean confidence (top softmax probability) against accuracy for clean audio, noise at 10\,dB and low-pass at 2\,kHz; points above the diagonal are over-confident.}
@@ -494,6 +512,7 @@ The corruption-aware student agrees with the teacher on 46.9\% and 51.9\% of the
 This agreement is lower than the corruption-aware student's own accuracy (67.4\% and 66.4\%), because it is often right where the teacher is wrong.
 
 %=====================================================================
+\FloatBarrier
 \section{Discussion}
 
 \paragraph{What distillation transfers.}
@@ -567,6 +586,7 @@ python report/softlabels.py                        # soft-label statistics
 The validation split, weight initialisation, data order and test degradations are seeded. The random training crops and training corruptions are not, so repeated runs will differ slightly.
 Training and evaluating all eleven models takes about four hours.
 
+\FloatBarrier
 \begin{thebibliography}{9}
 \bibitem{hinton2015} G.~Hinton, O.~Vinyals and J.~Dean. \href{https://arxiv.org/abs/1503.02531}{Distilling the knowledge in a neural network}. \emph{NIPS Deep Learning Workshop}, 2015. arXiv:1503.02531.
 \bibitem{cho2019} J.~H.~Cho and B.~Hariharan. \href{https://arxiv.org/abs/1910.01348}{On the efficacy of knowledge distillation}. \emph{ICCV}, 2019.
